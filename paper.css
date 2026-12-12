@@ -132,6 +132,30 @@ form.add button,
   text-decoration: underline
 }
 
+/* top line: back link on the left, rules "?" on the right */
+.topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px
+}
+
+.help-btn {
+  flex: none;
+  width: 44px;
+  height: 44px;
+  border: 2px solid var(--green);
+  border-radius: 50% 46% 52% 48%;
+  background: none;
+  color: var(--green);
+  font: 22px/1 var(--hand);
+  transform: rotate(-4deg)
+}
+
+.help-btn:hover {
+  background: var(--hl)
+}
+
 h1 {
   margin: 0;
   display: flex;
@@ -333,6 +357,39 @@ form.add button {
 .box p {
   margin: 0 0 16px;
   color: var(--soft)
+}
+
+/* rules pop-up */
+#rules .box {
+  max-width: 480px
+}
+
+#rules h4 {
+  margin: 16px 0 6px;
+  font-size: 16px;
+  font-weight: 400;
+  letter-spacing: .04em;
+  text-transform: uppercase
+}
+
+#rules p {
+  margin: 0 0 10px
+}
+
+#rules ul {
+  margin: 0 0 12px;
+  padding-left: 20px;
+  color: var(--soft);
+  font-size: 15px
+}
+
+#rules li {
+  margin: 4px 0
+}
+
+#rules b {
+  font-weight: 400;
+  color: var(--green)
 }
 
 .row {

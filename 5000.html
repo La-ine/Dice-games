@@ -253,7 +253,10 @@
 
 <body>
   <div class="wrap">
-    <a class="home" href="./">← All games</a>
+    <div class="topbar">
+      <a class="home" href="./">← All games</a>
+      <button class="help-btn" id="rulesBtn" aria-label="Game rules" title="Rules">?</button>
+    </div>
     <header>
       <h1><svg class="die" viewBox="0 0 48 48" aria-hidden="true">
           <rect x="4" y="4" width="40" height="40" rx="9" />
@@ -296,6 +299,31 @@
       <h3 id="dlgT"></h3>
       <p id="dlgP"></p>
       <div class="row"><button id="dlgNo"></button><button id="dlgOk" class="ok"></button></div>
+    </div>
+  </div>
+  <div class="ov" id="rules" hidden>
+    <div class="box" role="dialog" aria-modal="true" aria-labelledby="rulesT">
+      <h3 id="rulesT">5000 Rules</h3>
+      <p>Roll the dice, set aside scoring dice after each throw, and decide whether to <b>bank</b> your points or risk them by rolling again. First player to reach the target (default <b>5,000</b>) wins.</p>
+      <h4>Scoring</h4>
+      <p>To begin scoring, you must score at least <b>500 points</b>.</p>
+      <ul>
+        <li><b>Single 1:</b> 100 pts</li>
+        <li><b>Single 5:</b> 50 pts</li>
+        <li><b>Three 1s:</b> 1,000 pts</li>
+        <li><b>Three of a kind (2–6):</b> face value × 100 (e.g. three 4s = 400)</li>
+        <li><b>Straight (1–5 or 2–6):</b> 1500 pts</li>
+        <li><b>Full house (a, a, b, b, b):</b> a × b × 100</li>
+        <li><b>Five 1s or five 5s in one throw:</b> You win immediately!</li>
+      </ul>
+      <p>Three/five of a kind, straights and full house must be scored in one throw.</p>
+      <h4>Turn flow</h4>
+      <ul>
+        <li><b>Bust:</b> If a roll scores 0, you lose all unbanked points for that turn.</li>
+        <li><b>Hot dice:</b> If all dice score, you have to pick them all up and keep rolling.</li>
+        <li><b>Must land exactly:</b> When enabled in the header, points that would push you over the target don't count.</li>
+      </ul>
+      <div class="row"><button id="rulesClose" class="ok">Got it</button></div>
     </div>
   </div>
   <div id="toast" role="status"></div>
@@ -450,7 +478,11 @@
       $('newgame').onclick = () => ask('Start a new game?', 'Removes all players and scores.', 'New game', 'Cancel', () => { snap(); S.players = []; S.log = []; render() });
       $('target').addEventListener('change', e => { const v = Math.round(+e.target.value); if (v >= 50) { S.target = v; render() } else e.target.value = S.target });
       $('exact').addEventListener('change', e => { S.exact = e.target.checked; render() });
-      document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('dlg').hidden) $('dlg').hidden = true });
+      $('rulesBtn').onclick = () => { $('rules').hidden = false; $('rulesClose').focus() };
+      $('rulesClose').onclick = () => { $('rules').hidden = true };
+      // Pop-ups close on a tap outside the card or on Escape
+      document.querySelectorAll('.ov').forEach(o => o.addEventListener('click', e => { if (e.target === o) o.hidden = true }));
+      document.addEventListener('keydown', e => { if (e.key === 'Escape') document.querySelectorAll('.ov').forEach(o => o.hidden = true) });
 
       S.players.slice().reverse().forEach(p => { if (!recent.some(r => r.toLowerCase() === p.name.toLowerCase())) remember(p.name) });
       render();
