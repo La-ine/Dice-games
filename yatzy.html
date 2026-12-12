@@ -6,419 +6,56 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Yatzy Score Sheet</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700;900&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Gochi+Hand&family=Special+Elite&display=swap" rel="stylesheet">
   <link rel="icon" type="image/x-icon" href="missicon.jpg">
+  <link rel="stylesheet" href="paper.css">
   <style>
-    /* Same table-side tool as the 5000 counter, on green felt.
-   Scoring follows the Carlit / Ravensburger "Yatzy & Chicago" rules: 15 boxes,
-   upper-section bonus of 25, pair/two pairs/3/4 of a kind/full house/chance score the dice summed,
-   Yatzy 50. House rule: straights score the dice summed: small (4 in a row) 10/14/18,
-   large (5 in a row) 15/20.
-   Dry-tzy variant: 1 throw per turn, upper bonus at 42 (2 of each). Hall of fame (> 300) / shame (< 170) tab. */
-    :root {
-      color-scheme: light dark;
-      --felt: light-dark(#17704a, #0d3323);
-      --felt2: light-dark(#0f5a3a, #08241a);
-      --card: light-dark(#fbf6ec, #1b211e);
-      --ink: light-dark(#1d1416, #f2eee6);
-      --soft: light-dark(#6b5f5c, #a9b3ad);
-      --line: light-dark(#e6dccb, #33403a);
-      --sum: light-dark(#f1e8d6, #26302b);
-      --gold: #ffc531;
-      --onbg: light-dark(#fff1c7, #3b3518);
-      --on: light-dark(#fff, #f2eee6);
-      --accent: light-dark(#14613f, #7fd3a6)
-    }
+    /* Yatzy score sheet. The paper look is in paper.css; this block holds the Yatzy pieces only.
+       Scoring follows the Carlit / Ravensburger "Yatzy & Chicago" rules: 15 boxes, upper-section
+       bonus of 25, pair / two pairs / 3 and 4 of a kind / full house / chance score the dice summed,
+       Yatzy 50. House rule: straights score the dice summed, small (4 in a row) 10/14/18,
+       large (5 in a row) 15/20.
+       Dry-tzy variant: 1 throw per turn, upper bonus at 42 (2 of each).
+       Hall of fame (> 300) and shame (< 170) tab, shared through hall-api/. */
 
-    :root[data-theme=light] {
-      color-scheme: light
-    }
-
-    :root[data-theme=dark] {
-      color-scheme: dark
-    }
-
-    * {
-      box-sizing: border-box;
-      min-width: 0
-    }
-
-    body {
-      margin: 0;
-      background: radial-gradient(120% 80% at 50% 0%, var(--felt), var(--felt2));
-      background-attachment: fixed;
-      color: var(--on);
-      font: 16px/1.5 Rubik, system-ui, sans-serif;
-      min-height: 100vh;
-      overflow-x: clip
-    }
-
-    button,
-    input {
-      font: inherit;
-      color: inherit
-    }
-
-    button {
-      cursor: pointer;
-      border: 0;
-      border-radius: 12px;
-      min-height: 44px
-    }
-
-    button:focus-visible,
-    input:focus-visible,
-    a:focus-visible {
-      outline: 3px solid var(--gold);
-      outline-offset: 2px
-    }
-
-    .wrap {
-      max-width: 1240px;
-      margin: 0 auto;
-      padding: 20px max(4vw, 14px) 120px
-    }
-
-    .home {
-      display: inline-flex;
-      align-items: center;
-      min-height: 44px;
-      color: var(--on);
-      opacity: .85;
-      text-decoration: none;
-      font-size: 15px;
-      font-weight: 500
-    }
-
-    .home:hover {
-      opacity: 1;
-      text-decoration: underline
-    }
-
-    h1 {
-      margin: 0;
-      font-weight: 900;
-      font-size: clamp(34px, 6vw, 52px);
-      line-height: 1.05;
+    /* ---------- tabs and game mode: printed boxes, the chosen one highlighted ---------- */
+    .tabs,
+    .mode {
       display: flex;
-      align-items: center;
-      gap: 12px
+      flex-wrap: wrap;
+      gap: 10px;
+      margin: 16px 0 0
     }
 
-    h1 svg {
-      width: 46px;
-      height: 46px;
-      flex: none;
-      transform: rotate(-8deg)
-    }
-
-    .tabs {
-      display: flex;
-      gap: 4px;
-      margin: 16px 0 0;
-      background: rgb(0 0 0/.22);
-      padding: 5px;
-      border-radius: 16px;
-      width: fit-content;
-      max-width: 100%
-    }
-
-    .tabs button {
+    .tabs button,
+    .mode button {
+      padding: 4px 16px;
       background: none;
-      color: var(--on);
-      font-weight: 700;
-      padding: 0 16px;
-      border-radius: 12px;
-      opacity: .8
+      border: 2px solid var(--green);
+      color: var(--green)
     }
 
-    .tabs button[aria-selected=true] {
-      background: var(--card);
-      color: var(--ink);
-      opacity: 1
+    .tabs button[aria-selected=true],
+    .mode button[aria-checked=true] {
+      background: var(--hl)
     }
 
     .mode {
       display: grid;
       grid-template-columns: 1fr 1fr;
-      gap: 8px;
-      margin: 14px 0 0;
       max-width: 520px
     }
 
     .mode button {
-      background: rgb(255 255 255/.12);
-      color: var(--on);
       padding: 8px 12px;
       text-align: start;
-      font-weight: 700;
-      font-size: 16px;
-      border: 2px solid transparent;
       line-height: 1.25
     }
 
     .mode button small {
       display: block;
-      font-weight: 400;
       font-size: 13px;
-      opacity: .85
-    }
-
-    .mode button[aria-checked=true] {
-      border-color: var(--gold);
-      background: rgb(255 197 49/.18)
-    }
-
-    .hallForm,
-    .hall {
-      background: var(--card);
-      color: var(--ink);
-      border-radius: 20px;
-      padding: 16px;
-      box-shadow: 0 10px 24px rgb(0 0 0/.28)
-    }
-
-    .hallForm {
-      margin: 18px 0
-    }
-
-    .hallForm h2,
-    .hall h2 {
-      margin: 0 0 10px;
-      font-size: 19px;
-      line-height: 1.25
-    }
-
-    .hf {
-      display: grid;
-      grid-template-columns: 2fr 1fr 1.5fr auto auto;
-      gap: 10px;
-      align-items: end
-    }
-
-    .hf label {
-      display: flex;
-      flex-direction: column;
-      font-size: 13px;
-      color: var(--soft);
-      gap: 4px
-    }
-
-    .hf input:not([type=checkbox]) {
-      height: 48px;
-      border-radius: 12px;
-      border: 1.5px solid var(--line);
-      background: transparent;
-      padding: 0 10px;
-      font-size: 17px;
-      color: var(--ink);
-      width: 100%
-    }
-
-    .hf label.chk {
-      flex-direction: row;
-      align-items: center;
-      gap: 8px;
-      height: 48px;
-      font-size: 15px;
-      color: var(--ink)
-    }
-
-    .hf input[type=checkbox] {
-      width: 22px;
-      height: 22px;
-      accent-color: var(--accent)
-    }
-
-    .hf button {
-      background: var(--accent);
-      color: var(--card);
-      font-weight: 700;
-      padding: 0 22px;
-      min-height: 48px
-    }
-
-    @media(max-width:640px) {
-      .hf {
-        grid-template-columns: 1fr 1fr
-      }
-
-      .hf label:first-child {
-        grid-column: 1/-1
-      }
-    }
-
-    .hint {
-      margin: 10px 0 0;
-      font-size: 13.5px;
       color: var(--soft)
-    }
-
-    .hall-status {
-      margin: -8px 0 16px;
-      font-size: 14px;
-      opacity: .85
-    }
-
-    .hall-status.bad {
-      color: var(--gold);
-      opacity: 1
-    }
-
-    .hall-local {
-      background: var(--card);
-      color: var(--ink);
-      border-radius: 16px;
-      padding: 12px 14px;
-      margin: 0 0 16px;
-      display: flex;
-      flex-wrap: wrap;
-      gap: 10px;
-      align-items: center;
-      box-shadow: inset 0 0 0 2px var(--gold)
-    }
-
-    .hall-local[hidden] {
-      display: none
-    }
-
-    .hall-local span {
-      flex: 1 1 200px
-    }
-
-    .hall-local button {
-      background: var(--accent);
-      color: var(--card);
-      font-weight: 700;
-      padding: 0 16px
-    }
-
-    .hf button:disabled,
-    .hall-local button:disabled {
-      opacity: .5;
-      cursor: default
-    }
-
-    .halls {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr));
-      gap: 16px
-    }
-
-    .hall.fame {
-      box-shadow: inset 0 5px 0 var(--gold), 0 10px 24px rgb(0 0 0/.28)
-    }
-
-    .hall.shame {
-      box-shadow: inset 0 5px 0 #8b93a1, 0 10px 24px rgb(0 0 0/.28)
-    }
-
-    .hall h2 small {
-      font-weight: 500;
-      font-size: 13px;
-      color: var(--soft);
-      margin-inline-start: 6px
-    }
-
-    .hall ol {
-      list-style: none;
-      margin: 0;
-      padding: 0
-    }
-
-    .hall li {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      padding: 8px 0;
-      border-top: 1px solid var(--line)
-    }
-
-    .hall li:first-child {
-      border-top: 0
-    }
-
-    .hall .pos {
-      width: 28px;
-      flex: none;
-      text-align: center;
-      font-weight: 900;
-      color: var(--soft)
-    }
-
-    .hall.fame li:first-child .pos {
-      color: #d99a00
-    }
-
-    .hall .who {
-      flex: 1
-    }
-
-    .hall .who b {
-      display: block;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      white-space: nowrap
-    }
-
-    .hall .who small {
-      color: var(--soft);
-      font-size: 13px
-    }
-
-    .hall .pts {
-      font-weight: 900;
-      font-size: 24px;
-      font-variant-numeric: tabular-nums
-    }
-
-    .hall .tag {
-      font-size: 11px;
-      font-weight: 700;
-      background: var(--line);
-      color: var(--ink);
-      border-radius: 99px;
-      padding: 1px 7px;
-      margin-inline-start: 6px;
-      white-space: nowrap
-    }
-
-    .hall .del {
-      background: none;
-      width: 40px;
-      flex: none;
-      color: var(--soft);
-      font-size: 22px
-    }
-
-    .hall .none {
-      color: var(--soft);
-      padding: 6px 0
-    }
-
-    form.add {
-      display: flex;
-      gap: 10px;
-      margin: 20px 0 16px
-    }
-
-    form.add input {
-      flex: 1;
-      height: 52px;
-      border-radius: 14px;
-      border: 0;
-      padding: 0 16px;
-      font-size: 17px;
-      background: var(--card);
-      color: var(--ink)
-    }
-
-    form.add button {
-      background: var(--gold);
-      color: #1d1416;
-      font-weight: 700;
-      padding: 0 22px;
-      font-size: 17px
     }
 
     .turn {
@@ -428,89 +65,56 @@
     }
 
     .turn b {
-      color: var(--gold)
+      padding: 0 6px;
+      background: var(--hl);
+      font: 24px/1 var(--hand)
     }
 
-    .recent {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      align-items: center;
-      margin: -4px 0 18px
-    }
-
-    .recent[hidden] {
-      display: none
-    }
-
-    .recent .rl {
-      font-size: 14px;
-      opacity: .8;
-      margin-inline-end: 2px
-    }
-
-    .chip {
-      display: inline-flex;
-      align-items: center;
-      background: rgb(255 255 255/.16);
-      border-radius: 99px
-    }
-
-    .chip button {
-      background: none;
-      color: var(--on);
-      border-radius: 99px;
-      font-weight: 500;
-      padding: 0 4px 0 14px
-    }
-
-    .chip button.forget {
-      padding: 0 12px 0 6px;
-      opacity: .65;
-      font-size: 18px
-    }
-
-    .chip button.forget:hover {
-      opacity: 1
-    }
-
+    /* ---------- the score grid ---------- */
     .sheet {
-      background: var(--card);
-      color: var(--ink);
-      border-radius: 20px;
-      box-shadow: 0 10px 24px rgb(0 0 0/.28);
       overflow-x: auto;
-      -webkit-overflow-scrolling: touch
+      -webkit-overflow-scrolling: touch;
+      background: var(--paper);
+      border: 3px solid var(--green)
     }
 
     table {
+      width: 100%;
       border-collapse: separate;
-      border-spacing: 0;
-      width: 100%
+      border-spacing: 0
     }
 
     th,
     td {
-      border-bottom: 1px solid var(--line)
+      border-bottom: 1.5px solid var(--green)
     }
 
+    td {
+      min-width: 72px;
+      padding: 3px;
+      text-align: center;
+      border-left: 1.5px solid var(--green)
+    }
+
+    /* category names stay put while the player columns scroll sideways */
     th.cat {
       position: sticky;
       left: 0;
       z-index: 2;
-      background: var(--card);
-      text-align: start;
-      padding: 6px 10px 6px 14px;
       width: 150px;
       min-width: 132px;
       max-width: 170px;
-      border-right: 1px solid var(--line);
+      padding: 6px 10px 6px 14px;
+      background: var(--paper);
+      text-align: start;
       font-weight: 400
     }
 
+    /* the explanation printed under each category */
     th.cat b {
       display: block;
       font-size: 15.5px;
+      font-weight: 400;
       line-height: 1.2
     }
 
@@ -521,87 +125,231 @@
       line-height: 1.25
     }
 
-    thead th {
+    thead th,
+    thead th.cat {
       padding: 6px 4px;
-      border-bottom: 2px solid var(--line)
+      background: var(--green);
+      color: var(--paper)
     }
 
     thead th.cat {
-      font-size: 13px;
-      color: var(--soft)
-    }
-
-    th.pl button {
-      width: 100%;
-      min-width: 70px;
-      background: none;
-      font-weight: 700;
-      font-size: 16px;
-      padding: 4px 6px;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      white-space: nowrap;
-      display: block
-    }
-
-    th.pl .star {
-      color: #d99a00;
-      margin-inline-end: 3px
-    }
-
-    td {
-      padding: 3px;
-      text-align: center;
-      min-width: 72px
-    }
-
-    th.on,
-    td.on {
-      background: var(--onbg)
+      font-size: 13px
     }
 
     thead th.on {
-      box-shadow: inset 0 4px 0 var(--gold)
+      background: var(--green2)
     }
 
+    th.pl button {
+      display: block;
+      width: 100%;
+      min-width: 70px;
+      padding: 4px 6px;
+      background: none;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      letter-spacing: .06em;
+      text-transform: uppercase
+    }
+
+    th.pl .star {
+      color: #ffe14d;
+      margin-inline-end: 3px
+    }
+
+    td.on {
+      background: var(--hl)
+    }
+
+    /* what players write: pencil */
     .cell {
       width: 100%;
       min-height: 46px;
       background: transparent;
-      font-size: 21px;
-      font-weight: 700;
-      font-variant-numeric: tabular-nums;
-      color: var(--ink)
-    }
-
-    .cell.empty {
-      border: 1.5px dashed var(--line)
+      color: var(--pen);
+      font: 27px/1 var(--hand)
     }
 
     .cell.empty:hover {
-      border-color: var(--accent)
+      background: rgb(36 66 31/.07)
     }
 
-    /* crossed-out box: solid red with a big white cross */
+    .cell.pop {
+      animation: pop .35s
+    }
+
+    /* crossed-out box: two red pencil strokes corner to corner (the ✕ text is only for screen readers' sake) */
     .cell.zero {
-      background: #d63a3a;
-      color: #fff;
-      font-size: 26px;
-      font-weight: 900;
-      line-height: 1
+      color: transparent;
+      background:
+        linear-gradient(to top right, transparent calc(50% - 1.6px), var(--red) calc(50% - 1.6px) calc(50% + 1.4px), transparent calc(50% + 1.4px)),
+        linear-gradient(to bottom right, transparent calc(50% - 1.4px), var(--red) calc(50% - 1.4px) calc(50% + 1.6px), transparent calc(50% + 1.6px));
+      background-size: 72% 76%;
+      background-position: center;
+      background-repeat: no-repeat
     }
 
-    .cell.zero:hover {
-      background: #e04848
+    /* sum, bonus and total rows: shaded */
+    tr.sum th.cat,
+    tr.sum td {
+      background: var(--tint)
     }
 
-    /* totals stay secret until every box is filled */
+    tr.sum td.on {
+      background: color-mix(in srgb, var(--tint), rgb(255 225 0) 30%)
+    }
+
+    tr.sum td {
+      padding: 6px 4px;
+      color: var(--pen);
+      font: 24px/1.1 var(--hand)
+    }
+
+    tr.sum td small {
+      display: block;
+      font: 11.5px/1.2 var(--type);
+      color: var(--soft)
+    }
+
+    tr.sum td small.good {
+      color: var(--green)
+    }
+
+    tr.total td {
+      font-size: 30px
+    }
+
+    tr.total th.cat b {
+      font-size: 18px
+    }
+
+    tr.total th,
+    tr.total td {
+      border-bottom: 0
+    }
+
+    tr.gap th,
+    tr.gap td {
+      border-top: 3px solid var(--green)
+    }
+
+    /* totals stay secret until every box is filled: a tiny folded sticky note */
     tr.total td .hid {
-      color: var(--soft);
-      font-size: 22px
+      display: inline-block;
+      width: 38px;
+      height: 30px;
+      background: var(--note);
+      color: #333;
+      font: 22px/30px var(--hand);
+      transform: rotate(4deg);
+      box-shadow: 1px 2px 0 rgb(0 0 0/.18);
+      clip-path: polygon(0 0, 100% 0, 100% 72%, 78% 100%, 0 100%)
     }
 
-    /* end-of-game reveal */
+    tr.total td:nth-child(odd) .hid {
+      transform: rotate(-5deg)
+    }
+
+    @media (max-width: 520px) {
+      th.cat {
+        width: 112px;
+        min-width: 104px;
+        padding-left: 10px
+      }
+
+      th.cat b {
+        font-size: 14.5px
+      }
+
+      th.cat small {
+        font-size: 11px
+      }
+
+      td {
+        min-width: 62px
+      }
+    }
+
+    /* end of game: one sticky note per score that belongs in the Hall */
+    .hall-add {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      margin: 18px 0 0
+    }
+
+    .hall-add b {
+      flex: 1 0 100%;
+      font-weight: 400
+    }
+
+    .hall-add button {
+      padding: 6px 14px;
+      text-align: start;
+      transform: rotate(-1deg)
+    }
+
+    .hall-add button:nth-of-type(even) {
+      transform: rotate(1deg)
+    }
+
+    .hall-add button:disabled {
+      background: none;
+      box-shadow: none;
+      border: 1.5px dashed currentColor
+    }
+
+    /* ---------- pop-ups ---------- */
+    /* score picker: the explanation sits above the choices */
+    .opts {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(66px, 1fr));
+      gap: 8px;
+      margin-bottom: 12px
+    }
+
+    .opts button {
+      min-height: 58px;
+      padding: 4px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      background: none;
+      border: 1.5px solid var(--green);
+      color: var(--pen);
+      font: 26px/1 var(--hand)
+    }
+
+    .opts button small {
+      font: 15px/1.1 system-ui, sans-serif;
+      color: var(--soft);
+      letter-spacing: -1px
+    }
+
+    .opts button.sel {
+      background: var(--hl);
+      box-shadow: 0 0 0 2px var(--green)
+    }
+
+    .opts button:active {
+      transform: scale(.95)
+    }
+
+    #plName {
+      width: 100%;
+      height: 48px;
+      margin-bottom: 12px;
+      padding: 0 12px;
+      background: transparent;
+      border: 2px solid var(--green);
+      color: var(--pen);
+      font: 22px/1 var(--hand)
+    }
+
+    /* final reveal: last place first, winner last */
     .reveal ol {
       list-style: none;
       margin: 8px 0 6px;
@@ -614,15 +362,13 @@
       display: flex;
       align-items: center;
       gap: 10px;
-      padding: 10px 12px;
-      border-radius: 12px;
-      background: var(--sum);
       margin-top: 8px;
+      padding: 10px 12px;
+      background: var(--tint);
       animation: rvIn .5s cubic-bezier(.2, 1.4, .4, 1) both
     }
 
     .reveal li .rk {
-      font-weight: 900;
       width: 30px;
       color: var(--soft)
     }
@@ -630,34 +376,36 @@
     .reveal li b {
       flex: 1;
       font-size: 18px;
+      font-weight: 400;
       overflow: hidden;
       text-overflow: ellipsis;
       white-space: nowrap
     }
 
     .reveal li .sc {
-      font-weight: 900;
-      font-size: 26px;
-      font-variant-numeric: tabular-nums
+      color: var(--pen);
+      font: 32px/1 var(--hand)
     }
 
     .reveal li.win {
-      background: var(--gold);
-      color: #1d1416;
-      transform-origin: center;
+      background: var(--note);
+      box-shadow: 2px 3px 0 rgb(0 0 0/.15);
       animation: rvWin .7s cubic-bezier(.2, 1.6, .4, 1) both
     }
 
     .reveal li.win .rk {
-      color: #1d1416
+      color: var(--green)
     }
 
     .reveal .drum {
       min-height: 28px;
       margin: 6px 0 14px;
       font-size: 19px;
-      font-weight: 700;
-      color: var(--ink)
+      color: var(--green)
+    }
+
+    .reveal .hall-add {
+      margin: 0 0 16px
     }
 
     @keyframes rvIn {
@@ -678,266 +426,218 @@
       }
     }
 
-    .cell.pop {
-      animation: pop .35s
-    }
-
-    @keyframes pop {
-      40% {
-        transform: scale(1.15)
-      }
-    }
-
-    tr.sum th.cat,
-    tr.sum td {
-      background: var(--sum)
-    }
-
-    tr.sum td.on {
-      background: color-mix(in srgb, var(--sum), var(--gold) 22%)
-    }
-
-    tr.sum td {
-      font-weight: 900;
-      font-size: 19px;
-      padding: 6px 4px;
-      font-variant-numeric: tabular-nums
-    }
-
-    tr.sum td small {
-      display: block;
-      font-size: 12px;
-      font-weight: 500;
-      color: var(--soft);
-      line-height: 1.2
-    }
-
-    tr.sum td small.good {
-      color: var(--accent)
-    }
-
-    tr.total td {
-      font-size: 26px
-    }
-
-    tr.total th.cat b {
-      font-size: 18px
-    }
-
-    tr.total th,
-    tr.total td {
-      border-bottom: 0
-    }
-
-    tr.gap th,
-    tr.gap td {
-      border-top: 3px solid var(--line)
-    }
-
-    @media(max-width:520px) {
-      th.cat {
-        width: 112px;
-        min-width: 104px;
-        padding-left: 10px
-      }
-
-      th.cat b {
-        font-size: 14.5px
-      }
-
-      th.cat small {
-        font-size: 11px
-      }
-
-      td {
-        min-width: 62px
-      }
-    }
-
-    .empty-state {
-      text-align: center;
-      padding: 50px 16px;
-      opacity: .95
-    }
-
-    .empty-state svg {
-      width: 96px;
-      height: 96px;
-      margin-bottom: 10px
-    }
-
-    .bar-bottom {
-      position: fixed;
-      left: 0;
-      right: 0;
-      bottom: 0;
-      background: rgb(4 20 12/.82);
-      backdrop-filter: blur(8px);
-      padding: 10px max(4vw, 12px) calc(10px + env(safe-area-inset-bottom));
-      z-index: 5
-    }
-
-    .bar-bottom .in {
-      max-width: 1240px;
-      margin: 0 auto;
-      display: flex;
-      gap: 8px;
-      flex-wrap: wrap
-    }
-
-    .bar-bottom button {
-      flex: 1 1 110px;
-      font-weight: 700;
-      font-size: 16px;
-      background: rgb(255 255 255/.14);
-      color: #fff;
-      padding: 0 12px
-    }
-
-    .bar-bottom button.next {
-      background: var(--gold);
-      color: #1d1416;
-      flex-grow: 1.6
-    }
-
-    .bar-bottom button:disabled {
-      opacity: .4;
-      cursor: default
-    }
-
-    .ov {
-      position: fixed;
-      inset: 0;
-      background: rgb(0 0 0/.55);
-      display: grid;
-      place-items: center;
+    /* ---------- Hall of fame & shame tab ---------- */
+    .hallForm,
+    .hall {
       padding: 16px;
-      z-index: 9
+      background: rgb(255 255 255/.35);
+      border: 2px solid var(--green)
     }
 
-    .ov[hidden] {
-      display: none
+    .hallForm {
+      margin: 18px 0
     }
 
-    .box {
-      background: var(--card);
-      color: var(--ink);
-      border-radius: 20px;
-      padding: 22px;
-      max-width: 440px;
-      width: 100%;
-      box-shadow: 0 20px 50px rgb(0 0 0/.4);
-      max-height: calc(100vh - 32px);
-      overflow-y: auto
+    .hallForm h2,
+    .hall h2 {
+      margin: 0 0 10px;
+      font-size: 19px;
+      font-weight: 400;
+      line-height: 1.25;
+      letter-spacing: .04em;
+      text-transform: uppercase
     }
 
-    .box h3 {
-      margin: 0 0 4px;
-      font-size: 23px;
-      line-height: 1.15
+    .hf {
+      display: grid;
+      grid-template-columns: 2fr 1fr 1.5fr auto auto;
+      gap: 10px;
+      align-items: end
     }
 
-    .box p {
-      margin: 0 0 16px;
+    .hf label {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      font-size: 13px;
       color: var(--soft)
     }
 
-    .row {
-      display: flex;
-      gap: 10px;
-      flex-wrap: wrap
-    }
-
-    .row button {
-      flex: 1 1 120px;
-      font-weight: 700;
-      padding: 0 14px;
-      background: var(--line)
-    }
-
-    .row button.ok {
-      background: var(--accent);
-      color: var(--card)
-    }
-
-    .row button.danger {
-      background: none;
-      border: 1.5px solid #c0392b;
-      color: #c0392b
-    }
-
-    .opts {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(66px, 1fr));
-      gap: 8px;
-      margin-bottom: 12px
-    }
-
-    .opts button {
-      min-height: 58px;
-      background: var(--sum);
-      font-size: 21px;
-      font-weight: 700;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      line-height: 1.1;
-      padding: 4px
-    }
-
-    .opts button small {
-      font-size: 15px;
-      font-weight: 400;
-      color: var(--soft);
-      letter-spacing: -1px
-    }
-
-    .opts button.sel {
-      box-shadow: 0 0 0 3px var(--gold)
-    }
-
-    .opts button:active {
-      transform: scale(.95)
-    }
-
-    #plName {
+    .hf input:not([type=checkbox]) {
       width: 100%;
       height: 48px;
-      border-radius: 12px;
-      border: 2px solid var(--line);
-      padding: 0 12px;
-      font-size: 17px;
+      padding: 0 6px;
       background: transparent;
-      margin-bottom: 12px
+      border: 0;
+      border-bottom: 2px solid var(--green);
+      color: var(--pen);
+      font: 22px/1 var(--hand)
     }
 
-    #toast {
-      position: fixed;
-      left: 50%;
-      bottom: 96px;
-      transform: translateX(-50%);
-      background: #1d1416;
-      color: #fff;
-      padding: 10px 18px;
-      border-radius: 99px;
+    .hf label.chk {
+      flex-direction: row;
+      align-items: center;
+      gap: 8px;
+      height: 48px;
       font-size: 15px;
-      opacity: 0;
-      transition: opacity .2s;
-      pointer-events: none;
-      z-index: 10;
+      color: var(--green)
+    }
+
+    .hf input[type=checkbox] {
+      width: 22px;
+      height: 22px;
+      accent-color: var(--green)
+    }
+
+    .hf button,
+    .hall-local button {
+      padding: 0 22px;
+      min-height: 48px;
+      background: var(--green);
+      color: var(--paper)
+    }
+
+    .hf button:disabled,
+    .hall-local button:disabled {
+      opacity: .5
+    }
+
+    @media (max-width: 640px) {
+      .hf {
+        grid-template-columns: 1fr 1fr
+      }
+
+      .hf label:first-child {
+        grid-column: 1/-1
+      }
+    }
+
+    .hint {
+      margin: 10px 0 0;
+      font-size: 13.5px;
+      color: var(--soft)
+    }
+
+    .hall-status {
+      margin: -8px 0 16px;
+      font-size: 14px;
+      color: var(--soft)
+    }
+
+    .hall-status.bad {
+      color: var(--red)
+    }
+
+    .hall-local {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      margin: 0 0 16px;
+      padding: 12px 14px
+    }
+
+    .hall-local[hidden] {
+      display: none
+    }
+
+    .hall-local span {
+      flex: 1 1 200px
+    }
+
+    .halls {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr));
+      gap: 16px
+    }
+
+    .hall {
+      border-top-width: 6px
+    }
+
+    .hall.fame {
+      border-top-color: #c99700
+    }
+
+    .hall h2 small {
+      margin-inline-start: 6px;
+      font-size: 13px;
+      color: var(--soft);
+      text-transform: none
+    }
+
+    .hall ol {
+      list-style: none;
+      margin: 0;
+      padding: 0
+    }
+
+    .hall li {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 8px 0;
+      border-top: 1px dashed var(--green)
+    }
+
+    .hall li:first-child {
+      border-top: 0
+    }
+
+    .hall .pos {
+      flex: none;
+      width: 28px;
+      text-align: center;
+      color: var(--soft)
+    }
+
+    .hall.fame li:first-child .pos {
+      color: #c99700
+    }
+
+    .hall .who {
+      flex: 1
+    }
+
+    .hall .who b {
+      display: block;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      color: var(--pen);
+      font: 21px/1.1 var(--hand)
+    }
+
+    .hall .who small {
+      font-size: 13px;
+      color: var(--soft)
+    }
+
+    .hall .pts {
+      color: var(--pen);
+      font: 30px/1 var(--hand)
+    }
+
+    .hall .tag {
+      margin-inline-start: 6px;
+      padding: 1px 7px;
+      background: var(--tint);
+      border: 1px solid var(--green);
+      font-size: 11px;
       white-space: nowrap
     }
 
-    #toast.show {
-      opacity: 1
+    .hall .del {
+      flex: none;
+      width: 40px;
+      background: none;
+      color: var(--soft);
+      font-size: 22px
     }
 
-    @media(prefers-reduced-motion:reduce) {
-      * {
-        animation: none !important;
-        transition: none !important
-      }
+    .hall .none {
+      padding: 6px 0;
+      color: var(--soft)
     }
   </style>
 </head>
@@ -945,17 +645,11 @@
 <body>
   <div class="wrap">
     <a class="home" href="./">← All games</a>
-    <h1><svg viewBox="0 0 48 48" aria-hidden="true">
-        <rect x="3" y="5" width="40" height="40" rx="9" fill="#00000033" />
-        <rect x="4" y="2" width="40" height="40" rx="9" fill="#fbf6ec" />
-        <g fill="#1d1416">
-          <circle cx="14" cy="11" r="3.6" />
-          <circle cx="34" cy="11" r="3.6" />
-          <circle cx="14" cy="22" r="3.6" />
-          <circle cx="34" cy="22" r="3.6" />
-          <circle cx="14" cy="33" r="3.6" />
-          <circle cx="34" cy="33" r="3.6" />
-        </g>
+    <h1><svg class="die" viewBox="0 0 48 48" aria-hidden="true">
+        <rect x="4" y="4" width="40" height="40" rx="9" />
+        <circle cx="15" cy="13" r="3.6" /><circle cx="33" cy="13" r="3.6" />
+        <circle cx="15" cy="24" r="3.6" /><circle cx="33" cy="24" r="3.6" />
+        <circle cx="15" cy="35" r="3.6" /><circle cx="33" cy="35" r="3.6" />
       </svg><span id="title">Yatzy</span></h1>
 
     <div class="tabs" role="tablist" aria-label="Sections">
@@ -995,7 +689,7 @@
           this site.</p>
       </form>
       <p class="hall-status" id="hallStatus" aria-live="polite"></p>
-      <div class="hall-local" id="hallLocal" hidden><span id="hallLocalText"></span><button id="hallUpload">Upload
+      <div class="hall-local sticky" id="hallLocal" hidden><span id="hallLocalText"></span><button id="hallUpload">Upload
           to the shared Hall</button></div>
       <div class="halls">
         <section class="hall fame">
@@ -1055,6 +749,7 @@
       <h3 id="rvT">Final scores</h3>
       <ol id="rvList"></ol>
       <p class="drum" id="rvWin" aria-live="polite"></p>
+      <div id="rvHall"></div>
       <div class="row" id="rvBtns" hidden><button id="rvClose">Close</button><button id="rvAgain" class="ok">Play
           again</button></div>
     </div>
@@ -1129,7 +824,7 @@
         const best = done ? Math.max(...R.map(r => r.total)) : 0;
         const on = j => j === S.cur && n > 1 ? ' on' : '';
         if (!n) {
-          $('board').innerHTML = `<div class="empty-state"><svg viewBox="0 0 48 48" aria-hidden="true"><rect x="4" y="4" width="40" height="40" rx="9" fill="#fbf6ec"/><g fill="#14613f"><circle cx="14" cy="14" r="4"/><circle cx="34" cy="14" r="4"/><circle cx="14" cy="34" r="4"/><circle cx="34" cy="34" r="4"/></g></svg><div style="font-size:19px;font-weight:700">No players yet</div><div>Type a name above and hit Add player.</div></div>`;
+          $('board').innerHTML = `<div class="empty"><svg class="die" viewBox="0 0 48 48" aria-hidden="true"><rect x="4" y="4" width="40" height="40" rx="9"/><circle cx="14" cy="14" r="4"/><circle cx="34" cy="14" r="4"/><circle cx="14" cy="34" r="4"/><circle cx="34" cy="34" r="4"/></svg><b>No players yet</b>Type a name above and hit Add player.</div>`;
         } else {
           const cellRow = (c, cls = '') => `<tr class="${cls}"><th class="cat" scope="row"><b>${c.l}</b><small>${c.h}</small></th>${S.players.map((p, j) => {
             const v = p.sc[c.k], key = p.id + c.k;
@@ -1145,7 +840,8 @@
           h += LOW.map((c, i) => cellRow(c, i === 0 ? 'gap' : '')).join('');
           h += `<tr class="sum total gap"><th class="cat" scope="row"><b>Total</b><small>${NCATS} boxes</small></th>${R.map((r, j) =>
             `<td class="${on(j).trim()}">${done ? r.total : '<span class="hid" title="Revealed at the end">?</span>'}<small>${r.filled}/${NCATS} filled</small></td>`).join('')}</tr>`;
-          $('board').innerHTML = `<div class="sheet">${h}</tbody></table></div>`;
+          $('board').innerHTML = `<div class="sheet">${h}</tbody></table></div>${done ? hallAddHTML() : ''}`;
+          if (!$('rvBtns').hidden) $('rvHall').innerHTML = done ? hallAddHTML() : '';
         }
         pop = null;
         const cur = S.players[S.cur];
@@ -1203,6 +899,7 @@
           } else {
             const w = order.filter(o => o.total === best).map(o => o.name);
             $('rvWin').textContent = w.length > 1 ? `🎉 Tie: ${w.join(' & ')}!` : `🎉 ${w[0]} wins with ${best}!`;
+            $('rvHall').innerHTML = hallAddHTML();
             $('rvBtns').hidden = false; $('rvAgain').focus();
           }
         })();
@@ -1340,6 +1037,39 @@
       const today = () => new Date().toLocaleDateString('sv');
       const fmtDate = d => { const x = new Date(d + 'T12:00'); return isNaN(x) ? d : x.toLocaleDateString('de-CH') };
       const qualifies = s => s > FAME_ABOVE || s < SHAME_BELOW;
+
+      // End of a Yatzy game (not Dry-tzy): one tap sends a Hall-worthy total with the player's name
+      // and today's date. Sent scores are remembered per game so they can't be added twice.
+      const SENT_KEY = 'yatzy-hall-sent';
+      let sentList = readJSON(SENT_KEY);
+      const sending = new Set();
+      const sentId = p => S.gid + ':' + p.id;
+      function hallAddHTML() {
+        if (S.mode !== 'classic') return '';
+        const list = S.players.map(p => ({ p, t: calc(p).total })).filter(o => qualifies(o.t));
+        if (!list.length) return '';
+        return `<div class="hall-add"><b>Worth the Hall:</b>${list.map(({ p, t }) => {
+          const fame = t > FAME_ABOVE, sent = sentList.includes(sentId(p));
+          return `<button type="button" class="sticky" data-hall-add="${esc(p.id)}"${sent || sending.has(p.id) ? ' disabled' : ''}>${sent ? `✓ ${esc(p.name)} · ${t} is in the Hall` : `${fame ? '🏆' : '🙈'} Add ${esc(p.name)} · ${t} to the Hall of ${fame ? 'fame' : 'shame'}`}</button>`;
+        }).join('')}</div>`;
+      }
+      async function addToHall(pid) {
+        const p = S.players.find(x => x.id === pid);
+        if (!p || sending.has(pid) || S.mode !== 'classic' || sentList.includes(sentId(p))) return;
+        const score = calc(p).total, id = sentId(p);
+        if (!qualifies(score)) return;
+        sending.add(pid); render();
+        try {
+          const { entry } = await api('POST', '/entries', { name: p.name, score, date: today(), mode: 'classic' });
+          hall.push(entry); saveCache();
+          sentList = [...sentList, id].slice(-200);
+          try { localStorage.setItem(SENT_KEY, JSON.stringify(sentList)) } catch (e) { }
+          toast(`${p.name} added to the Hall of ${score > FAME_ABOVE ? 'fame 🏆' : 'shame 🙈'}`);
+        } catch (err) {
+          toast(err.message === 'Failed to fetch' ? 'Couldn\'t reach the Hall. Check your connection.' : err.message);
+        } finally { sending.delete(pid); render() }
+      }
+      document.addEventListener('click', e => { const b = e.target.closest('[data-hall-add]'); if (b && !b.disabled) addToHall(b.dataset.hallAdd) });
 
       function renderHall() {
         const row = (h, i) => `<li><span class="pos">${i + 1}</span><span class="who"><b>${esc(h.name)}</b><small>${fmtDate(h.date)}${h.mode === 'dry' ? '<span class="tag">Dry-tzy</span>' : ''}</small></span><span class="pts">${h.score}</span><button class="del" data-del="${esc(h.id)}" aria-label="Delete ${esc(h.name)} ${h.score}" title="Delete">×</button></li>`;
