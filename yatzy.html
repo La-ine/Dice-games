@@ -110,7 +110,7 @@
       font-weight: 400
     }
 
-    /* the explanation printed under each category */
+    /* category name, plus the bonus threshold under "Bonus" */
     th.cat b {
       display: block;
       font-size: 18px;
@@ -855,19 +855,19 @@
         if (!n) {
           $('board').innerHTML = `<div class="no-players"><svg class="die" viewBox="0 0 48 48" aria-hidden="true"><rect x="4" y="4" width="40" height="40" rx="9"/><circle cx="14" cy="14" r="4"/><circle cx="34" cy="14" r="4"/><circle cx="14" cy="34" r="4"/><circle cx="34" cy="34" r="4"/></svg><b>No players yet</b>Type a name above and hit Add player.</div>`;
         } else {
-          const cellRow = (c, cls = '') => `<tr class="${cls}"><th class="cat" scope="row"><b>${c.l}</b><small>${c.h}</small></th>${S.players.map((p, j) => {
+          const cellRow = (c, cls = '') => `<tr class="${cls}"><th class="cat" scope="row"><b>${c.l}</b></th>${S.players.map((p, j) => {
             const v = p.sc[c.k], key = p.id + c.k;
             return `<td class="${on(j).trim()}"><button class="cell${v == null ? ' empty' : ''}${v === 0 ? ' zero' : ''}${pop === key ? ' pop' : ''}" data-i="${j}" data-k="${c.k}" aria-label="${esc(p.name)}, ${c.l}: ${v == null ? 'empty' : v === 0 ? 'crossed out' : v}">${v == null ? '' : v === 0 ? '✕' : v}</button></td>`
           }).join('')}</tr>`;
           let h = `<table><thead><tr><th class="cat" scope="col">Player</th>${S.players.map((p, j) =>
             `<th class="pl${on(j)}" scope="col"><button data-pl="${j}" title="Rename / remove">${best > 0 && R[j].total === best ? '<span class="star" aria-label="leading">★</span>' : ''}${esc(p.name)}</button></th>`).join('')}</tr></thead><tbody>`;
           h += UP.map(c => cellRow(c)).join('');
-          h += `<tr class="sum gap"><th class="cat" scope="row"><b>Sum</b><small>Upper section</small></th>${R.map((r, j) =>
+          h += `<tr class="sum gap"><th class="cat" scope="row"><b>Sum</b></th>${R.map((r, j) =>
             `<td class="${on(j).trim()}">${r.up}${r.upDone ? `<small class="${r.diff >= 0 ? 'good' : ''}">${r.diff >= 0 ? '+' : '−'}${Math.abs(r.diff)} vs ${M().par} each</small>` : ''}</td>`).join('')}</tr>`;
-          h += `<tr class="sum"><th class="cat" scope="row"><b>Bonus</b><small>${M().bonusAt} or more = ${BONUS}</small></th>${R.map((r, j) =>
+          h += `<tr class="sum"><th class="cat" scope="row"><b>Bonus</b><small>${M().bonusAt}+ = ${BONUS}</small></th>${R.map((r, j) =>
             `<td class="${on(j).trim()}">${r.bonus != null ? r.bonus : `–<small>need ${M().bonusAt - r.up}</small>`}</td>`).join('')}</tr>`;
           h += LOW.map((c, i) => cellRow(c, i === 0 ? 'gap' : '')).join('');
-          h += `<tr class="sum total gap"><th class="cat" scope="row"><b>Total</b><small>${NCATS} boxes</small></th>${R.map((r, j) =>
+          h += `<tr class="sum total gap"><th class="cat" scope="row"><b>Total</b></th>${R.map((r, j) =>
             `<td class="${on(j).trim()}">${done ? r.total : '<span class="hid" title="Revealed at the end">?</span>'}<small>${r.filled}/${NCATS} filled</small></td>`).join('')}</tr>`;
           $('board').innerHTML = `<div class="sheet">${h}</tbody></table></div>${done ? hallAddHTML() : ''}`;
           if (!$('rvBtns').hidden) $('rvHall').innerHTML = done ? hallAddHTML() : '';
