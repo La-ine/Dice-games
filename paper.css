@@ -31,7 +31,7 @@ body {
   min-height: 100vh;
   overflow-x: clip;
   color: var(--green);
-  font: 16px/1.5 var(--type);
+  font: 17px/1.5 var(--type);
   background:
     repeating-linear-gradient(92deg, rgb(255 255 255/.04) 0 2px, transparent 2px 9px),
     repeating-linear-gradient(88deg, rgb(0 0 0/.06) 0 1px, transparent 1px 23px),
@@ -122,7 +122,7 @@ form.add button,
   color: var(--green);
   opacity: .8;
   text-decoration: none;
-  font: 15px/1 var(--type);
+  font: 16px/1 var(--type);
   letter-spacing: .08em;
   text-transform: uppercase
 }
@@ -199,7 +199,7 @@ form.add input {
   border-bottom: 2px solid var(--green);
   background: transparent;
   color: var(--pen);
-  font: 24px/1 var(--hand)
+  font: 28px/1 var(--hand)
 }
 
 form.add input::placeholder {
@@ -226,7 +226,7 @@ form.add button {
 }
 
 .recent .rl {
-  font-size: 14px;
+  font-size: 15px;
   color: var(--soft)
 }
 
@@ -239,7 +239,7 @@ form.add button {
 .chip button {
   background: none;
   color: var(--green);
-  font: 19px/1 var(--hand);
+  font: 22px/1 var(--hand);
   padding: 0 4px 0 12px
 }
 
@@ -252,18 +252,18 @@ form.add button {
   opacity: 1
 }
 
-.empty {
+.no-players {
   text-align: center;
   padding: 50px 16px
 }
 
-.empty .die {
+.no-players .die {
   width: 96px;
   height: 96px;
   margin-bottom: 10px
 }
 
-.empty b {
+.no-players b {
   display: block;
   font-size: 19px;
   font-weight: 400

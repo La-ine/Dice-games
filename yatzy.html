@@ -54,7 +54,7 @@
 
     .mode button small {
       display: block;
-      font-size: 13px;
+      font-size: 14px;
       color: var(--soft)
     }
 
@@ -67,7 +67,7 @@
     .turn b {
       padding: 0 6px;
       background: var(--hl);
-      font: 24px/1 var(--hand)
+      font: 28px/1 var(--hand)
     }
 
     /* ---------- the score grid ---------- */
@@ -113,14 +113,14 @@
     /* the explanation printed under each category */
     th.cat b {
       display: block;
-      font-size: 15.5px;
+      font-size: 18px;
       font-weight: 400;
       line-height: 1.2
     }
 
     th.cat small {
       display: block;
-      font-size: 12px;
+      font-size: 14px;
       color: var(--soft);
       line-height: 1.25
     }
@@ -133,7 +133,7 @@
     }
 
     thead th.cat {
-      font-size: 13px
+      font-size: 15px
     }
 
     thead th.on {
@@ -149,6 +149,7 @@
       overflow: hidden;
       text-overflow: ellipsis;
       white-space: nowrap;
+      font-size: 19px;
       letter-spacing: .06em;
       text-transform: uppercase
     }
@@ -168,7 +169,7 @@
       min-height: 46px;
       background: transparent;
       color: var(--pen);
-      font: 27px/1 var(--hand)
+      font: 36px/1 var(--hand)
     }
 
     .cell.empty:hover {
@@ -179,15 +180,10 @@
       animation: pop .35s
     }
 
-    /* crossed-out box: two red pencil strokes corner to corner (the ✕ text is only for screen readers' sake) */
+    /* crossed-out box: two red pencil strokes corner to corner (the ✕ text stays for screen readers) */
     .cell.zero {
       color: transparent;
-      background:
-        linear-gradient(to top right, transparent calc(50% - 1.6px), var(--red) calc(50% - 1.6px) calc(50% + 1.4px), transparent calc(50% + 1.4px)),
-        linear-gradient(to bottom right, transparent calc(50% - 1.4px), var(--red) calc(50% - 1.4px) calc(50% + 1.6px), transparent calc(50% + 1.6px));
-      background-size: 72% 76%;
-      background-position: center;
-      background-repeat: no-repeat
+      background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' preserveAspectRatio='none'%3E%3Cpath d='M6 10C30 34 62 66 94 92M94 8C66 38 36 64 7 91' fill='none' stroke='%23c62828' stroke-width='3.5' stroke-linecap='round' vector-effect='non-scaling-stroke'/%3E%3C/svg%3E") center/74% 74% no-repeat
     }
 
     /* sum, bonus and total rows: shaded */
@@ -203,12 +199,12 @@
     tr.sum td {
       padding: 6px 4px;
       color: var(--pen);
-      font: 24px/1.1 var(--hand)
+      font: 32px/1.1 var(--hand)
     }
 
     tr.sum td small {
       display: block;
-      font: 11.5px/1.2 var(--type);
+      font: 14px/1.2 var(--type);
       color: var(--soft)
     }
 
@@ -217,11 +213,11 @@
     }
 
     tr.total td {
-      font-size: 30px
+      font-size: 40px
     }
 
     tr.total th.cat b {
-      font-size: 18px
+      font-size: 21px
     }
 
     tr.total th,
@@ -259,11 +255,11 @@
       }
 
       th.cat b {
-        font-size: 14.5px
+        font-size: 16px
       }
 
       th.cat small {
-        font-size: 11px
+        font-size: 12.5px
       }
 
       td {
@@ -850,7 +846,7 @@
         const best = done ? Math.max(...R.map(r => r.total)) : 0;
         const on = j => j === S.cur && n > 1 ? ' on' : '';
         if (!n) {
-          $('board').innerHTML = `<div class="empty"><svg class="die" viewBox="0 0 48 48" aria-hidden="true"><rect x="4" y="4" width="40" height="40" rx="9"/><circle cx="14" cy="14" r="4"/><circle cx="34" cy="14" r="4"/><circle cx="14" cy="34" r="4"/><circle cx="34" cy="34" r="4"/></svg><b>No players yet</b>Type a name above and hit Add player.</div>`;
+          $('board').innerHTML = `<div class="no-players"><svg class="die" viewBox="0 0 48 48" aria-hidden="true"><rect x="4" y="4" width="40" height="40" rx="9"/><circle cx="14" cy="14" r="4"/><circle cx="34" cy="14" r="4"/><circle cx="14" cy="34" r="4"/><circle cx="34" cy="34" r="4"/></svg><b>No players yet</b>Type a name above and hit Add player.</div>`;
         } else {
           const cellRow = (c, cls = '') => `<tr class="${cls}"><th class="cat" scope="row"><b>${c.l}</b><small>${c.h}</small></th>${S.players.map((p, j) => {
             const v = p.sc[c.k], key = p.id + c.k;

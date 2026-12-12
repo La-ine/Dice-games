@@ -26,7 +26,7 @@
       flex-wrap: wrap;
       gap: 10px;
       align-items: center;
-      font-size: 15px
+      font-size: 17px
     }
 
     .set label {
@@ -86,7 +86,7 @@
     .rank {
       padding: 2px 9px;
       border: 1.5px solid var(--green);
-      font-size: 13px;
+      font-size: 15px;
       white-space: nowrap
     }
 
@@ -103,7 +103,7 @@
       text-overflow: ellipsis;
       white-space: nowrap;
       color: var(--pen);
-      font: 26px/1.1 var(--hand)
+      font: 30px/1.1 var(--hand)
     }
 
     .name-in {
@@ -149,7 +149,7 @@
 
     .left {
       margin: 6px 4px 12px;
-      font-size: 14px;
+      font-size: 16px;
       color: var(--soft)
     }
 
@@ -194,7 +194,7 @@
 
     .custom input::placeholder {
       color: var(--soft);
-      font: 15px/1 var(--type)
+      font: 16px/1 var(--type)
     }
 
     .custom button {
@@ -211,13 +211,13 @@
       background: none;
       border: 1.5px dashed var(--green);
       color: var(--soft);
-      font-size: 15px
+      font-size: 16px
     }
 
     /* ---------- recent moves ---------- */
     .log {
       margin-top: 28px;
-      font-size: 15px
+      font-size: 16px
     }
 
     .log h2 {
@@ -242,7 +242,7 @@
       border: 1.5px solid var(--green);
       white-space: nowrap;
       color: var(--pen);
-      font: 18px/1.2 var(--hand)
+      font: 21px/1.2 var(--hand)
     }
 
     .log li.neg {
@@ -374,7 +374,7 @@
       <form class="custom" data-id="${p.id}"><input inputmode="numeric" autocomplete="off" maxlength="7" placeholder="Other amount, e.g. 900" aria-label="Other amount for ${esc(p.name)}"><button type="submit">Add</button></form>
       <button class="minus" data-act="add" data-v="-50">−50 (fix a mistake)</button>
     </article>`}).join('')
-          : `<div class="empty" style="grid-column:1/-1"><svg class="die" viewBox="0 0 48 48" aria-hidden="true"><rect x="4" y="4" width="40" height="40" rx="9"/><circle cx="14" cy="14" r="4"/><circle cx="24" cy="24" r="4"/><circle cx="34" cy="34" r="4"/></svg><b>No players yet</b>Type a name above and hit Add player.</div>`;
+          : `<div class="no-players" style="grid-column:1/-1"><svg class="die" viewBox="0 0 48 48" aria-hidden="true"><rect x="4" y="4" width="40" height="40" rx="9"/><circle cx="14" cy="14" r="4"/><circle cx="24" cy="24" r="4"/><circle cx="34" cy="34" r="4"/></svg><b>No players yet</b>Type a name above and hit Add player.</div>`;
         popId = null;
         $('undo').disabled = !H.length;
         $('restart').disabled = !n; $('newgame').disabled = !n;
