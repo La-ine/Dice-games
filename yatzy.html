@@ -646,9 +646,12 @@
     </div>
     <h1><svg class="die" viewBox="0 0 48 48" aria-hidden="true">
         <rect x="4" y="4" width="40" height="40" rx="9" />
-        <circle cx="15" cy="13" r="3.6" /><circle cx="33" cy="13" r="3.6" />
-        <circle cx="15" cy="24" r="3.6" /><circle cx="33" cy="24" r="3.6" />
-        <circle cx="15" cy="35" r="3.6" /><circle cx="33" cy="35" r="3.6" />
+        <circle cx="15" cy="13" r="3.6" />
+        <circle cx="33" cy="13" r="3.6" />
+        <circle cx="15" cy="24" r="3.6" />
+        <circle cx="33" cy="24" r="3.6" />
+        <circle cx="15" cy="35" r="3.6" />
+        <circle cx="33" cy="35" r="3.6" />
       </svg><span id="title">Yatzy</span></h1>
 
     <div class="tabs" role="tablist" aria-label="Sections">
@@ -684,11 +687,13 @@
           <button type="submit" id="hAdd">Add</button>
         </div>
         <datalist id="hNames"></datalist>
-        <p class="hint">Above 300 goes to the Hall of fame, below 170 to the Hall of shame. Shared with everyone who uses
+        <p class="hint">Above 300 goes to the Hall of fame, below 170 to the Hall of shame. Shared with everyone who
+          uses
           this site.</p>
       </form>
       <p class="hall-status" id="hallStatus" aria-live="polite"></p>
-      <div class="hall-local sticky" id="hallLocal" hidden><span id="hallLocalText"></span><button id="hallUpload">Upload
+      <div class="hall-local sticky" id="hallLocal" hidden><span id="hallLocalText"></span><button
+          id="hallUpload">Upload
           to the shared Hall</button></div>
       <div class="halls">
         <section class="hall fame">
@@ -757,7 +762,8 @@
   <div class="ov" id="rules" hidden>
     <div class="box" role="dialog" aria-modal="true" aria-labelledby="rulesT">
       <h3 id="rulesT">Yatzy Rules</h3>
-      <p>Fill all 15 boxes with 5 dice. If you can't score a roll, cross out a box for <b>0</b>. Totals stay hidden until every box is filled.</p>
+      <p>Fill all 15 boxes with 5 dice. If you can't score a roll, cross out a box for <b>0</b>. Totals stay hidden
+        until every box is filled.</p>
       <h4>Game modes</h4>
       <ul>
         <li><b>Yatzy (Classic):</b> Up to 3 throws per turn. Upper bonus of <b>25</b> at <b>63+</b> (3 of each).</li>
@@ -767,7 +773,8 @@
       <ul>
         <li><b>Upper section (Ones–Sixes):</b> Sum of the matching dice.</li>
         <li><b>1 Pair, 2 Pairs, 3/4 of a kind, Full house, Chance:</b> Sum of the scoring dice.</li>
-        <li><b>Small straight (4 in a row):</b> Sum of the 4 dice — 1234 = <b>10</b>, 2345 = <b>14</b>, 3456 = <b>18</b>.</li>
+        <li><b>Small straight (4 in a row):</b> Sum of the 4 dice — 1234 = <b>10</b>, 2345 = <b>14</b>, 3456 =
+          <b>18</b>.</li>
         <li><b>Large straight (5 in a row):</b> Sum of the 5 dice — 12345 = <b>15</b>, 23456 = <b>20</b>.</li>
         <li><b>Yatzy (5 of a kind):</b> <b>50</b> points.</li>
       </ul>
@@ -794,7 +801,7 @@
       const pairs = [], fulls = [];
       for (let a = 1; a <= 6; a++)for (let b = 1; b <= 6; b++) { if (a < b) pairs.push(2 * a + 2 * b); if (a !== b) fulls.push(3 * a + 2 * b) }
 
-      const UP = ['Ones', 'Twos', 'Threes', 'Fours', 'Fives', 'Sixes'].map((l, i) => ({
+      const UP = ['1', '2', '3', '4', '5', '6'].map((l, i) => ({
         k: 'u' + (i + 1), l, face: i + 1,
         h: `Add up the ${D[i]} (${i + 1}s)`, opts: range(1, 5).map(n => ({ v: n * (i + 1), t: D[i].repeat(n) }))
       }));
